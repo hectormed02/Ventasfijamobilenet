@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Registro de ventas y Prospectos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f6f8; -webkit-tap-highlight-color: transparent; }
+        :root { --entel-blue: #002eff; --entel-orange: #ff6700; --entel-dark: #1f2937; }
+        .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); margin-bottom: 24px; border: 1px solid #e5e7eb; border-top: 4px solid var(--entel-blue); }
+        .card-header { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--entel-dark); margin-bottom: 18px; font-size: 1.15rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 12px; }
+        .input-group { margin-bottom: 16px; }
+        .input-label { display: block; font-size: 0.85rem; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
+        .input-control { width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; color: #111827; transition: all 0.2s; background-color: #f9fafb; }
+        .input-control:focus { outline: none; border-color: var(--entel-blue); background-color: white; box-shadow: 0 0 0 3px rgba(0, 46, 255, 0.1); }
+        .input-control:read-only, .input-control:disabled { background-color: #e5e7eb; color: #6b7280; border-color: #d1d5db; cursor: not-allowed; }
+        .btn-primary { background-color: var(--entel-blue); color: white; border: none; padding: 14px 20px; border-radius: 8px; font-weight: 600; font-size: 1rem; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; transition: background 0.2s; cursor: pointer; }
+        .btn-primary:active, .btn-primary:hover { background-color: #0020b3; }
+        .btn-primary:disabled { background-color: #9ca3af; cursor: not-allowed; }
+        .btn-search { background-color: #eff6ff; color: var(--entel-blue); padding: 0 16px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; white-space: nowrap; border: 1px solid #bfdbfe; transition: all 0.2s; cursor: pointer; }
+        .btn-search:active, .btn-search:hover { background-color: var(--entel-blue); color: white; }
+        .btn-outline { background-color: white; color: #374151; padding: 14px 20px; border-radius: 8px; font-weight: 600; font-size: 1rem; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; border: 1px solid #d1d5db; transition: background 0.2s; cursor: pointer; }
+        .btn-outline:active { background-color: #f3f4f6; }
+        .toggle-checkbox:checked { right: 0; border-color: var(--entel-orange); }
+        .toggle-checkbox:checked + .toggle-label { background-color: var(--entel-orange); }
+        .hidden-vis { display: none !important; }
+        .modal-content { height: 100%; max-height: 100vh; border-radius: 0; }
+        @media (min-width: 640px) { .modal-content { height: auto; max-height: 90vh; border-radius: 12px; } }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+    </style>
+</head>
+<body class="pb-24 md:pb-10">
+
+    <div class="sticky top-0 z-40 shadow-md">
+        <div class="bg-gray-900 text-gray-300 text-[10px] md:text-xs text-center py-1.5 px-2 font-semibold tracking-wider uppercase flex justify-center items-center gap-2">
+            <i data-lucide="shield-alert" class="w-3 h-3 md:w-4 md:h-4 text-gray-400"></i>
+            © 2026 Mobilenet S.R.L. - Todos los derechos reservados.
+        </div>
+        <div class="bg-[#002eff] px-5 py-4 flex items-center justify-between">
+            <div>
+                <h1 class="font-bold text-xl text-white">Registro de ventas y Prospectos</h1>
+                <p class="text-sm text-blue-100 font-medium tracking-wide">Entel Empresas B2B</p>
+            </div>
+            <div class="bg-white p-2.5 rounded-full shadow-sm hidden sm:block">
+                <i data-lucide="briefcase" class="text-[#002eff] w-6 h-6"></i>
+            </div>
+        </div>
+        <div class="flex bg-white border-b border-gray-200 shadow-sm mb-6 overflow-x-auto hide-scroll">
+            <button id="tabRegistro" type="button" onclick="cambiarPestana('registro')" class="flex-1 min-w-[120px] py-3.5 font-bold text-center text-[#002eff] border-b-[3px] border-[#002eff] transition-colors text-sm md:text-base">Nuevo Registro</button>
+            <button id="tabBuscar" type="button" onclick="cambiarPestana('buscar')" class="flex-1 min-w-[120px] py-3.5 font-bold text-center text-gray-400 hover:text-gray-600 transition-colors text-sm md:text-base">Buscar RUC</button>
+            <button id="tabConfiguracion" type="button" onclick="cambiarPestana('configuracion')" class="flex-1 min-w-[120px] py-3.5 font-bold text-center text-gray-400 hover:text-gray-600 transition-colors text-sm md:text-base">Configuración</button>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 1: FORMULARIO DE REGISTRO -->
+    <div id="vistaRegistro" class="px-4 max-w-4xl mx-auto">
+        <form id="registroForm" onsubmit="enviarFormulario(event)">
+            
+            <div class="card">
+                <div class="card-header"><i data-lucide="user-check" class="w-5 h-5 text-[#002eff]"></i> Agente y Venta</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4">
+                    
+                    <div class="input-group">
+                        <label class="input-label">Asesor Comercial</label>
+                        <input list="listaAsesores" id="asesor" required class="input-control bg-white" placeholder="Cargando asesores..." oninput="this.value = this.value.toUpperCase()" autocomplete="off">
+                        <datalist id="listaAsesores"></datalist>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Tipo de Gestión</label>
+                        <select id="tipoVenta" required class="input-control border-l-4 border-l-[#ff6700]">
+                            <option value="">Selecciona tipo...</option>
+                            <option value="VENTA">VENTA</option>
+                            <option value="PROSPECTO">PROSPECTO</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group md:col-span-2">
+                        <label class="input-label">Enviar copia a:</label>
+                        <select id="correoCopia" required class="input-control">
+                            <option value="">Selecciona destinatario...</option>
+                            <option value="hector.medina@entel-b2b.com">HECTOR MEDINA</option>
+                            <option value="katia.ramirez@entel-b2b.com">KATIA RAMIREZ</option>
+                            <option value="daniel.navarro@entel-b2b.com">DANIEL NAVARRO</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHECKBOX RUC 10 -->
+            <div class="card">
+                <div class="card-header"><i data-lucide="building-2" class="w-5 h-5 text-[#002eff]"></i> Datos de la Empresa</div>
+                
+                <div class="mb-5 p-3 bg-[#f0f4ff] border border-[#bfd4ff] rounded-lg">
+                    <label class="flex items-center gap-2 cursor-pointer no-select">
+                        <input type="checkbox" id="checkRuc10" onchange="toggleRuc10()" class="w-5 h-5 text-[#002eff] border-gray-300 rounded">
+                        <span class="font-bold text-[#002eff] text-sm uppercase">Es Venta con RUC 10 (Plan y Promo fijos)</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4">
+                    <div class="input-group">
+                        <label class="input-label">RUC</label>
+                        <div class="flex gap-2 h-12">
+                            <input type="text" inputmode="numeric" pattern="[0-9]*" id="ruc" class="input-control" placeholder="11 dígitos" required>
+                            <button type="button" onclick="consultarRUC()" class="btn-search flex items-center gap-1">
+                                <i data-lucide="search" class="w-4 h-4"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Razón Social</label>
+                        <input type="text" id="razonSocial" class="input-control bg-white" placeholder="Escribe o usa el buscador" oninput="this.value = this.value.toUpperCase()" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i data-lucide="briefcase" class="w-5 h-5 text-[#002eff]"></i> Representante Legal</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4">
+                    <div class="input-group">
+                        <label class="input-label">DNI / Carnet Extranjería</label>
+                        <div class="flex gap-2 h-12">
+                            <input type="text" inputmode="numeric" pattern="[0-9]*" id="repDni" class="input-control" placeholder="8 a 12 dígitos" required>
+                            <button type="button" onclick="consultarDNI('repDni', 'repNombres')" class="btn-search flex items-center gap-1">
+                                <i data-lucide="search" class="w-4 h-4"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Nombres y Apellidos</label>
+                        <input type="text" id="repNombres" class="input-control bg-white" placeholder="Escribe o usa el buscador" oninput="this.value = this.value.toUpperCase()" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Cargo</label>
+                        <input type="text" id="repCargo" class="input-control" placeholder="EJ: GERENTE GENERAL" oninput="this.value = this.value.toUpperCase()" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Correo Electrónico</label>
+                        <input type="email" id="repCorreo" class="input-control" placeholder="ejemplo@empresa.com" onblur="validarCorreo(this)" required>
+                    </div>
+                    <div class="input-group md:col-span-2">
+                        <label class="input-label">Teléfono Móvil</label>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" id="repTelefono" class="input-control md:w-1/2" placeholder="9XXXXXXXX" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card relative overflow-hidden" id="cardContacto">
+                <div class="card-header flex justify-between">
+                    <div class="flex items-center gap-2"><i data-lucide="wrench" class="w-5 h-5 text-[#002eff]"></i> Contacto Instalación</div>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-[#fff5eb] rounded-lg border border-[#ffd6b3] mb-5">
+                    <span class="text-sm font-bold text-[#b34700]">¿Mismo Representante?</span>
+                    <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="checkCopiar" onchange="copiarDatos()" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 top-0 transition-transform duration-200 ease-in-out"/>
+                        <label for="checkCopiar" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer transition-colors duration-200 ease-in-out"></label>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4">
+                    <div class="input-group">
+                        <label class="input-label">DNI / Carnet Extranjería Contacto</label>
+                        <div class="flex gap-2 h-12">
+                            <input type="text" inputmode="numeric" pattern="[0-9]*" id="contDni" class="input-control" placeholder="8 a 12 dígitos" required>
+                            <button type="button" onclick="consultarDNI('contDni', 'contNombres')" class="btn-search flex items-center gap-1">
+                                <i data-lucide="search" class="w-4 h-4"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Nombres y Apellidos</label>
+                        <input type="text" id="contNombres" class="input-control bg-white" placeholder="Escribe o usa el buscador" oninput="this.value = this.value.toUpperCase()" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Cargo</label>
+                        <input type="text" id="contCargo" class="input-control" placeholder="EJ: ADMINISTRADOR" oninput="this.value = this.value.toUpperCase()" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Correo Electrónico</label>
+                        <input type="email" id="contCorreo" class="input-control" onblur="validarCorreo(this)" required>
+                    </div>
+                    <div class="input-group md:col-span-2">
+                        <label class="input-label">Teléfono Móvil</label>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" id="contTelefono" class="input-control md:w-1/2" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i data-lucide="wifi" class="w-5 h-5 text-[#002eff]"></i> Plan y Dirección</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4">
+                    <div class="input-group">
+                        <label class="input-label">Plan a Contratar</label>
+                        <select id="plan" class="input-control font-medium text-[#002eff]" onchange="actualizarPromocion()" required>
+                            <option value="">Cargando planes...</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Promoción Asociada</label>
+                        <input type="text" id="promocion" class="input-control bg-white text-gray-600 font-medium" oninput="this.value = this.value.toUpperCase()">
+                    </div>
+                    <div class="input-group md:col-span-2">
+                        <label class="input-label">Número a Portar / Operador (Opcional)</label>
+                        <input type="text" id="numeroPortar" class="input-control md:w-1/2" placeholder="EJ: 987654321 - CLARO" oninput="this.value = this.value.toUpperCase()">
+                    </div>
+                    <div class="input-group md:col-span-2 mt-2">
+                        <label class="input-label">Dirección de Instalación</label>
+                        <div class="flex flex-col gap-2">
+                            <button type="button" onclick="openAddressModal()" class="btn-search !bg-[#002eff] !text-white !border-[#002eff] py-3 md:w-1/2 justify-center flex items-center gap-2 hover:!bg-[#0020b3]">
+                                <i data-lucide="map-pinned" class="w-5 h-5 text-white"></i> 
+                                Construir Dirección
+                            </button>
+                            <textarea id="direccionFila" class="input-control resize-none h-20 text-sm font-mono" placeholder="Utiliza el botón 'Construir Dirección' para llenar este campo..." readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fixed bottom-0 left-0 w-full p-4 bg-white border-t border-gray-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40 md:relative md:bg-transparent md:border-0 md:shadow-none md:p-0 md:mt-6">
+                <div class="max-w-4xl mx-auto grid grid-cols-2 gap-3 md:flex md:justify-end">
+                    <button type="button" onclick="nuevoRegistro()" class="btn-outline">
+                        <i data-lucide="file-plus-2" class="w-5 h-5"></i> Nuevo
+                    </button>
+                    <button type="submit" id="btnSubmit" class="btn-primary md:px-10 shadow-lg shadow-blue-500/30">
+                        <i data-lucide="save" class="w-5 h-5"></i> Registrar Venta
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- PESTAÑA 2: BUSCADOR DE RUC -->
+    <div id="vistaBuscar" class="hidden-vis px-4 max-w-4xl mx-auto">
+        <div class="card">
+            <div class="card-header"><i data-lucide="database" class="w-5 h-5 text-[#002eff]"></i> Consultar Base de Datos</div>
+            <p class="text-sm text-gray-600 mb-6">Verifica si un RUC ya ha sido ingresado en el sistema.</p>
+            
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" id="rucBusqueda" class="input-control flex-1" placeholder="Ej: 20613584880">
+                <button type="button" onclick="ejecutarBusquedaRUC()" class="btn-primary sm:w-auto px-8">
+                    <i data-lucide="search" class="w-5 h-5"></i> Consultar
+                </button>
+            </div>
+
+            <div id="resultadosBusqueda" class="mt-8 space-y-4 no-select" oncontextmenu="return false;">
+            </div>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 3: CONFIGURACIÓN -->
+    <div id="vistaConfiguracion" class="hidden-vis px-4 max-w-4xl mx-auto">
+        <div id="loginConfig" class="card border-top border-t-4 border-t-red-600">
+            <div class="card-header text-red-600"><i data-lucide="lock" class="w-5 h-5"></i> Acceso Administrativo</div>
+            <p class="text-sm text-gray-600 mb-6">Esta sección está restringida. Ingresa la contraseña de administrador para continuar.</p>
+            
+            <div class="input-group md:w-1/2">
+                <label class="input-label text-red-600">Contraseña</label>
+                <input type="password" id="accesoPin" class="input-control border-red-300" placeholder="••••••••••">
+            </div>
+            
+            <button type="button" id="btnIngresarConfig" onclick="verificarAccesoConfig()" class="btn-primary !bg-red-600 hover:!bg-red-700 md:w-auto md:px-10">
+                <i data-lucide="key" class="w-5 h-5"></i> Ingresar al Panel
+            </button>
+        </div>
+
+        <div id="panelConfig" class="card border-top border-t-4 border-t-green-600 hidden-vis">
+            <div class="card-header text-green-700"><i data-lucide="settings-2" class="w-5 h-5"></i> Panel de Configuración</div>
+            <p class="text-sm text-gray-600 mb-6">Define qué meses y años se pueden visualizar al consultar en el Buscador de RUC.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="input-group">
+                    <label class="input-label">Mes Permitido</label>
+                    <select id="configMes" class="input-control border-green-300">
+                        <option value="TODOS">TODOS LOS MESES</option><option value="ENERO">ENERO</option><option value="FEBRERO">FEBRERO</option><option value="MARZO">MARZO</option><option value="ABRIL">ABRIL</option><option value="MAYO">MAYO</option><option value="JUNIO">JUNIO</option><option value="JULIO">JULIO</option><option value="AGOSTO">AGOSTO</option><option value="SEPTIEMBRE">SEPTIEMBRE</option><option value="OCTUBRE">OCTUBRE</option><option value="NOVIEMBRE">NOVIEMBRE</option><option value="DICIEMBRE">DICIEMBRE</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Año Permitido</label>
+                    <select id="configAnio" class="input-control border-green-300">
+                        <option value="TODOS">TODOS LOS AÑOS</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" onclick="guardarConfiguracionAdmin()" class="btn-primary !bg-green-600 hover:!bg-green-700 md:w-auto md:px-10 ml-auto">
+                <i data-lucide="save-all" class="w-5 h-5"></i> Guardar Filtros
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL DE DIRECCIÓN -->
+    <div id="addressModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900/80 backdrop-blur-sm hidden-vis">
+        <div class="modal-content w-full sm:max-w-2xl bg-white flex flex-col relative animate-slide-up shadow-2xl">
+            <div class="bg-[#002eff] px-5 py-4 flex justify-between items-center text-white">
+                <h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="map-pin" class="w-5 h-5"></i> Construir Dirección</h3>
+                <button onclick="closeAddressModal()" type="button" class="p-1 rounded transition-colors hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <div class="grid grid-cols-12 gap-4">
+                    <div class="col-span-12 sm:col-span-4">
+                        <label class="input-label">Tipo Vía</label>
+                        <select id="TIPO_VIA" class="input-control address-part">
+                            <option value=""></option><option value="NINGUNO">NINGUNO</option><option value="ALAMEDA">ALAMEDA</option><option value="AVENIDA">AVENIDA</option><option value="BAJADA">BAJADA</option><option value="BOULEVARD">BOULEVARD</option><option value="CALLE">CALLE</option><option value="CAMPAMENTO">CAMPAMENTO</option><option value="CARRETERA">CARRETERA</option><option value="COORDENADA">COORDENADA</option><option value="GRANJA 1">GRANJA 1</option><option value="JIRON">JIRON</option><option value="MALECON">MALECON</option><option value="PASAJE">PASAJE</option><option value="PASEO">PASEO</option><option value="PLAZA">PLAZA</option><option value="PROLONGACION">PROLONGACION</option>
+                        </select>
+                    </div>
+                    <div class="col-span-12 sm:col-span-8">
+                        <label class="input-label">Nombre Vía</label><input id="NOM_VIA" class="input-control address-part" placeholder="Ej: JAVIER PRADO ESTE" oninput="this.value = this.value.toUpperCase()">
+                    </div>
+                    <div class="col-span-4"><label class="input-label">Nro</label><input id="NRO" class="input-control address-part" placeholder="123" oninput="this.value = this.value.toUpperCase()"></div>
+                    <div class="col-span-4"><label class="input-label">Mza</label><input id="MZA" class="input-control address-part" placeholder="A" oninput="this.value = this.value.toUpperCase()"></div>
+                    <div class="col-span-4"><label class="input-label">Lote</label><input id="LTE" class="input-control address-part" placeholder="5" oninput="this.value = this.value.toUpperCase()"></div>
+                    <div class="col-span-12 sm:col-span-6">
+                        <label class="input-label">Tipo Interior</label>
+                        <select id="TIP_INT" class="input-control address-part">
+                            <option value=""></option><option value="NINGUNO">NINGUNO</option><option value="BLOCK">BLOCK</option><option value="CASETA">CASETA</option><option value="DPTO/INT.">DPTO/INT.</option><option value="ESQUINA">ESQUINA</option><option value="LOCAL">LOCAL</option><option value="MODULO">MODULO</option><option value="OFICINA">OFICINA</option><option value="PISO">PISO</option><option value="PUESTO">PUESTO</option><option value="STAND">STAND</option><option value="TIENDA">TIENDA</option>
+                        </select>
+                    </div>
+                    <div class="col-span-12 sm:col-span-6"><label class="input-label">Nro Int.</label><input id="NRO_INT" class="input-control address-part" oninput="this.value = this.value.toUpperCase()"></div>
+                    <div class="col-span-12 sm:col-span-6">
+                        <label class="input-label">Tipo Edif.</label>
+                        <select id="TIP_EDIF" class="input-control address-part">
+                            <option value=""></option><option value="NINGUNO">NINGUNO</option><option value="AGRUPACION">AGRUPACION</option><option value="ASENTAMIENTO HUMANO">ASENTAMIENTO HUMANO</option><option value="ASOCIACION">ASOCIACION</option><option value="BARRIO">BARRIO</option><option value="CENTRO COMERCIAL">CENTRO COMERCIAL</option><option value="CENTRO EMPRESARIAL">CENTRO EMPRESARIAL</option><option value="CENTRO POBLADO">CENTRO POBLADO</option><option value="CIUDAD">CIUDAD</option><option value="COMPLEJO">COMPLEJO</option><option value="COMUNIDAD">COMUNIDAD</option><option value="CONDOMINIO">CONDOMINIO</option><option value="CONJUNTO HABITACIONAL">CONJUNTO HABITACIONAL</option><option value="EDIFICIO">EDIFICIO</option><option value="HACIENDA">HACIENDA</option><option value="GALERIA">GALERIA</option><option value="MERCADO">MERCADO</option><option value="MULTIFAMILIAR">MULTIFAMILIAR</option><option value="PARQUE INDUSTRIAL">PARQUE INDUSTRIAL</option><option value="PARQUE ZONAL">PARQUE ZONAL</option><option value="PUEBLO JOVEN">PUEBLO JOVEN</option><option value="QUINTA">QUINTA</option><option value="RESIDENCIAL">RESIDENCIAL</option><option value="SUPERMERCADO">SUPERMERCADO</option>
+                        </select>
+                    </div>
+                    <div class="col-span-12 sm:col-span-6"><label class="input-label">Nom Edif.</label><input id="NOM_EDIF" class="input-control address-part" oninput="this.value = this.value.toUpperCase()"></div>
+                    <div class="col-span-12"><label class="input-label">Urb.</label><input id="URB_ADDR" class="input-control address-part" placeholder="Ej: LOS FICUS" oninput="this.value = this.value.toUpperCase()"></div>
+                    <div class="col-span-12">
+                        <label class="input-label">Distrito <span class="text-red-500">*</span></label>
+                        <select id="DISTRITO_SEL" class="input-control address-part border-l-4 border-l-[#ff6700]">
+                            <option value=""></option><option value="ASIA">ASIA</option><option value="ATE">ATE</option><option value="BARRANCO">BARRANCO</option><option value="BELLAVISTA">BELLAVISTA</option><option value="BREÑA">BREÑA</option><option value="CALLAO">CALLAO</option><option value="CARMEN DE LA LEGUA REYNOSO">CARMEN DE LA LEGUA REYNOSO</option><option value="CHORRILLOS">CHORRILLOS</option><option value="COMAS">COMAS</option><option value="INDEPENDENCIA">INDEPENDENCIA</option><option value="JESUS MARIA">JESUS MARIA</option><option value="LA MOLINA">LA MOLINA</option><option value="LA VICTORIA">LA VICTORIA</option><option value="LIMA">LIMA</option><option value="LINCE">LINCE</option><option value="LURIN">LURIN</option><option value="MAGDALENA DEL MAR">MAGDALENA DEL MAR</option><option value="MIRAFLORES">MIRAFLORES</option><option value="PUEBLO LIBRE">PUEBLO LIBRE</option><option value="PUENTE PIEDRA">PUENTE PIEDRA</option><option value="SAN BORJA">SAN BORJA</option><option value="SAN ISIDRO">SAN ISIDRO</option><option value="SAN LUIS">SAN LUIS</option><option value="SAN MARTIN DE PORRES">SAN MARTIN DE PORRES</option><option value="SAN MIGUEL">SAN MIGUEL</option><option value="SANTA ANITA">SANTA ANITA</option><option value="SANTIAGO DE SURCO">SANTIAGO DE SURCO</option><option value="SURQUILLO">SURQUILLO</option><option value="VENTANILLA">VENTANILLA</option><option value="EL AGUSTINO">EL AGUSTINO</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-4 p-3 bg-[#f0f4ff] border border-[#bfd4ff] rounded-lg">
+                    <p class="text-xs text-[#002eff] font-bold mb-1">VISTA PREVIA:</p>
+                    <p id="addressPreview" class="text-sm font-mono text-gray-800 font-medium">---</p>
+                </div>
+            </div>
+            <div class="p-4 bg-gray-50 border-t flex justify-end gap-3 rounded-b-12">
+                <button onclick="closeAddressModal()" type="button" class="px-5 py-2.5 bg-gray-200 text-gray-700 rounded-lg font-bold hover:bg-gray-300">Cancelar</button>
+                <button onclick="confirmAddress()" type="button" class="btn-primary md:w-auto md:px-6">Confirmar Dirección</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // =========================================================
+    // URL DE TU API CREADA EN GOOGLE APPS SCRIPT
+    const API_URL = "https://script.google.com/macros/s/AKfycbzT93OwDzOg2pDicquM6kjS7Y6usEaw6Tbb97L2zIAmk59j47tcdvQByy-tw9pSV7rd/exec"; 
+    // =========================================================
+
+    let listaPlanes = [];
+    let pinMemoria = "";
+
+    async function callBackend(action, payload = {}) {
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: action, payload: payload })
+            });
+            const data = await response.json();
+            if(!data.success) throw new Error(data.error);
+            return data.data;
+        } catch (error) {
+            console.error("Error conectando a Google Scripts:", error);
+            throw error;
+        }
+    }
+
+    window.onload = async function() {
+        lucide.createIcons();
+        document.querySelectorAll('.address-part').forEach(input => input.addEventListener('input', buildAddressPreview));
+        
+        try {
+            const planes = await callBackend('obtenerPlanes');
+            llenarPlanes(planes);
+            
+            const asesores = await callBackend('obtenerAsesoresActivos');
+            llenarAsesores(asesores);
+
+            const config = await callBackend('obtenerConfiguracionBackend');
+            document.getElementById('configMes').value = config.mes;
+            document.getElementById('configAnio').value = config.anio;
+        } catch (e) {
+            console.error("Error al inicializar:", e);
+        }
+    };
+
+    function llenarAsesores(asesores) {
+        const datalist = document.getElementById('listaAsesores');
+        datalist.innerHTML = ''; 
+        asesores.forEach(asesor => {
+            let opt = document.createElement('option');
+            opt.value = asesor;
+            datalist.appendChild(opt);
+        });
+        document.getElementById('asesor').placeholder = "Escribe o selecciona tu nombre...";
+    }
+
+    function llenarPlanes(planes) {
+        listaPlanes = planes;
+        const select = document.getElementById('plan');
+        select.innerHTML = '<option value="">Seleccione un plan...</option>';
+        planes.forEach(p => {
+            let opt = document.createElement('option');
+            opt.value = p.plan; 
+            opt.textContent = p.plan + (p.costo ? ` | Precio: ${p.costo}` : '');
+            select.appendChild(opt);
+        });
+    }
+
+    // LOGICA RUC 10
+    function toggleRuc10() {
+        const isChecked = document.getElementById('checkRuc10').checked;
+        const cargoRep = document.getElementById('repCargo');
+        const planSelect = document.getElementById('plan');
+        const promoInput = document.getElementById('promocion');
+
+        if (isChecked) {
+            cargoRep.value = "TITULAR";
+            cargoRep.readOnly = true;
+            
+            planSelect.innerHTML = '<option value="Internet Fibra Optica 300Mbps">Internet Fibra Optica 300Mbps | Precio: S/. 90.00</option>';
+            planSelect.value = "Internet Fibra Optica 300Mbps";
+            
+            promoInput.value = "Descuento cargo fijo 30% x 3 meses";
+            promoInput.readOnly = true;
+
+            planSelect.style.pointerEvents = "none";
+            planSelect.style.backgroundColor = "#e5e7eb";
+        } else {
+            cargoRep.value = "";
+            cargoRep.readOnly = false;
+            
+            planSelect.style.pointerEvents = "auto";
+            planSelect.style.backgroundColor = "";
+            llenarPlanes(listaPlanes); 
+            
+            promoInput.readOnly = false;
+            promoInput.value = "";
+        }
+    }
+
+    function actualizarPromocion() {
+        if(document.getElementById('checkRuc10').checked) return;
+        const planElegido = document.getElementById('plan').value;
+        const planObj = listaPlanes.find(p => p.plan === planElegido);
+        document.getElementById('promocion').value = planObj ? planObj.promo : '';
+    }
+
+    function cambiarPestana(pestana) {
+        const vistas = ['vistaRegistro', 'vistaBuscar', 'vistaConfiguracion'];
+        const tabs = ['tabRegistro', 'tabBuscar', 'tabConfiguracion'];
+
+        vistas.forEach(v => document.getElementById(v).classList.add('hidden-vis'));
+        tabs.forEach(t => document.getElementById(t).className = "flex-1 min-w-[120px] py-3.5 font-bold text-center text-gray-400 hover:text-gray-600 transition-colors text-sm md:text-base");
+
+        if (pestana === 'registro') {
+            document.getElementById('vistaRegistro').classList.remove('hidden-vis');
+            document.getElementById('tabRegistro').className = "flex-1 min-w-[120px] py-3.5 font-bold text-center text-[#002eff] border-b-[3px] border-[#002eff] transition-colors text-sm md:text-base";
+        } else if (pestana === 'buscar') {
+            document.getElementById('vistaBuscar').classList.remove('hidden-vis');
+            document.getElementById('tabBuscar').className = "flex-1 min-w-[120px] py-3.5 font-bold text-center text-[#002eff] border-b-[3px] border-[#002eff] transition-colors text-sm md:text-base";
+        } else if (pestana === 'configuracion') {
+            document.getElementById('vistaConfiguracion').classList.remove('hidden-vis');
+            document.getElementById('tabConfiguracion').className = "flex-1 min-w-[120px] py-3.5 font-bold text-center text-[#002eff] border-b-[3px] border-[#002eff] transition-colors text-sm md:text-base";
+        }
+    }
+
+    async function verificarAccesoConfig() {
+        const pin = document.getElementById('accesoPin').value;
+        if(!pin) return alert("Por favor, ingresa la contraseña.");
+
+        const btn = document.getElementById('btnIngresarConfig');
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Verificando...';
+        btn.disabled = true;
+        lucide.createIcons();
+
+        try {
+            const esValido = await callBackend('verificarPinAdmin', { pin: pin });
+            if(esValido) {
+                pinMemoria = pin; 
+                document.getElementById('accesoPin').value = '';
+                document.getElementById('loginConfig').classList.add('hidden-vis');
+                document.getElementById('panelConfig').classList.remove('hidden-vis');
+            } else alert("❌ Contraseña incorrecta. Acceso denegado.");
+        } catch(err) { alert("Error de conexión: " + err.message); } 
+        finally {
+            btn.innerHTML = '<i data-lucide="key" class="w-5 h-5"></i> Ingresar al Panel';
+            btn.disabled = false;
+            lucide.createIcons();
+        }
+    }
+
+    async function guardarConfiguracionAdmin() {
+        const mes = document.getElementById('configMes').value;
+        const anio = document.getElementById('configAnio').value;
+        if(!pinMemoria) return alert("Error: Sesión no autorizada.");
+        try {
+            const res = await callBackend('guardarConfiguracionBackend', { pin: pinMemoria, mes: mes, anio: anio });
+            alert(res);
+        } catch(err) { alert("❌ Error: " + err.message); }
+    }
+
+    async function ejecutarBusquedaRUC() {
+        const ruc = document.getElementById('rucBusqueda').value.trim();
+        if(ruc.length !== 11) return alert("Por favor, ingrese un RUC válido de 11 dígitos.");
+
+        const contenedor = document.getElementById('resultadosBusqueda');
+        contenedor.innerHTML = '<div class="text-center py-6 text-[#002eff]"><i data-lucide="loader-2" class="w-8 h-8 animate-spin mx-auto mb-2"></i><p class="font-semibold">Consultando base de datos...</p></div>';
+        lucide.createIcons();
+
+        try {
+            const resultados = await callBackend('buscarVentaPorRUC', { ruc: ruc });
+            mostrarResultadosBusqueda(resultados);
+        } catch(err) {
+            contenedor.innerHTML = `<div class="p-4 bg-red-50 text-red-600 border border-red-200 rounded-lg text-sm font-medium"><i data-lucide="alert-triangle" class="w-5 h-5 inline mr-1"></i> Error: ${err.message}</div>`;
+            lucide.createIcons();
+        }
+    }
+
+    function mostrarResultadosBusqueda(resultados) {
+        const contenedor = document.getElementById('resultadosBusqueda');
+        if (resultados.length === 0) {
+            contenedor.innerHTML = `
+                <div class="p-6 bg-green-50 border border-green-200 rounded-xl text-center">
+                    <i data-lucide="check-circle" class="w-10 h-10 text-green-500 mx-auto mb-3"></i>
+                    <p class="text-green-800 font-bold text-lg">RUC Libre o Fuera de Fecha</p>
+                    <p class="text-green-600 mt-1">No se encontraron registros para este RUC en el periodo configurado.</p>
+                </div>`;
+        } else {
+            let html = `<h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><i data-lucide="alert-circle" class="text-[#ff6700] w-5 h-5"></i> Atención: Se encontraron ${resultados.length} registro(s)</h4>`;
+            resultados.forEach(res => {
+                let colorBadge = res.tipo === "VENTA" ? "bg-green-100 text-green-800 border-green-200" : "bg-[#fff5eb] text-[#b34700] border-[#ffd6b3]";
+                html += `
+                    <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1.5 h-full bg-[#002eff]"></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-4 text-sm">
+                            <div><span class="text-gray-500 text-xs block uppercase">Fecha de Ingreso</span> <span class="font-semibold text-gray-800">${res.fecha}</span></div>
+                            <div><span class="text-gray-500 text-xs block uppercase">Estado</span> <span class="px-2 py-0.5 rounded border text-xs font-bold ${colorBadge}">${res.tipo}</span></div>
+                            <div class="md:col-span-2"><span class="text-gray-500 text-xs block uppercase">Empresa Registrada</span> <span class="font-bold text-gray-900">${res.razonSocial}</span></div>
+                            <div class="md:col-span-2"><span class="text-gray-500 text-xs block uppercase">Asesor a cargo</span> <span class="font-medium text-gray-800">${res.asesor}</span></div>
+                            <div class="md:col-span-2"><span class="text-gray-500 text-xs block uppercase">Plan</span> <span class="font-medium text-[#002eff]">${res.plan}</span></div>
+                        </div>
+                    </div>
+                `;
+            });
+            contenedor.innerHTML = html;
+        }
+        lucide.createIcons();
+    }
+
+    function validarCorreo(input) {
+        const correo = input.value.trim();
+        const regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+        if (correo && !regex.test(correo)) {
+            alert("⚠️ ALERTA: El correo ingresado tiene caracteres inválidos o un formato incorrecto. Por favor, corrígelo.");
+            input.style.borderColor = "red";
+        } else input.style.borderColor = "#d1d5db";
+    }
+
+    async function consultarRUC() {
+        const ruc = document.getElementById('ruc').value;
+        if(ruc.length !== 11) return alert("Ingrese un RUC válido de 11 dígitos");
+        document.getElementById('razonSocial').value = "BUSCANDO...";
+        
+        try {
+            const data = await callBackend('buscarRUCBackend', { ruc: ruc });
+            if (data && data.razonSocial) { document.getElementById('razonSocial').value = data.razonSocial; } 
+            else if (data && data.nombre) { document.getElementById('razonSocial').value = data.nombre; } 
+            else if (data.error) { alert("Error consultando API: " + data.error); document.getElementById('razonSocial').value = ""; } 
+            else { alert("RUC no encontrado. Por favor, escribe la Razón Social manualmente."); document.getElementById('razonSocial').value = ""; }
+        } catch(e) { alert("Error interno: " + e.message); document.getElementById('razonSocial').value = ""; }
+    }
+
+    async function consultarDNI(idInput, idOutput) {
+        const dni = document.getElementById(idInput).value;
+        if(dni.length < 8) return alert("Ingrese un documento válido");
+        document.getElementById(idOutput).value = "BUSCANDO...";
+        
+        try {
+            const data = await callBackend('buscarDNIBackend', { dni: dni });
+            if (data && data.nombres) { document.getElementById(idOutput).value = `${data.nombres} ${data.apellidoPaterno || ''} ${data.apellidoMaterno || ''}`.trim().toUpperCase(); } 
+            else if (data.error) { alert("Error consultando API: " + data.error); document.getElementById(idOutput).value = ""; } 
+            else { alert("Documento no encontrado. Escribe los nombres manualmente."); document.getElementById(idOutput).value = ""; }
+        } catch(e) { alert("Error interno: " + e.message); document.getElementById(idOutput).value = ""; }
+    }
+
+    function copiarDatos() {
+        const check = document.getElementById('checkCopiar');
+        if(check.checked) {
+            document.getElementById('contDni').value = document.getElementById('repDni').value;
+            document.getElementById('contNombres').value = document.getElementById('repNombres').value;
+            document.getElementById('contCargo').value = document.getElementById('repCargo').value;
+            document.getElementById('contCorreo').value = document.getElementById('repCorreo').value;
+            document.getElementById('contTelefono').value = document.getElementById('repTelefono').value;
+        } else limpiarContactoInstalacion();
+    }
+
+    function limpiarContactoInstalacion() {
+        document.getElementById('checkCopiar').checked = false;
+        document.getElementById('contDni').value = '';
+        document.getElementById('contNombres').value = '';
+        document.getElementById('contCargo').value = '';
+        document.getElementById('contCorreo').value = '';
+        document.getElementById('contTelefono').value = '';
+    }
+
+    function openAddressModal() { document.getElementById('addressModal').classList.remove('hidden-vis'); }
+    function closeAddressModal() { document.getElementById('addressModal').classList.add('hidden-vis'); }
+    
+    function buildAddressPreview() {
+        let direccion = "";
+        const tipoVia = document.getElementById("TIPO_VIA").value.trim().toUpperCase();
+        const nomVia = document.getElementById("NOM_VIA").value.trim().toUpperCase();
+        const nro = document.getElementById("NRO").value.trim().toUpperCase();
+        const mza = document.getElementById("MZA").value.trim().toUpperCase();
+        const lte = document.getElementById("LTE").value.trim().toUpperCase();
+        const tipInt = document.getElementById("TIP_INT").value.trim().toUpperCase();
+        const nroInt = document.getElementById("NRO_INT").value.trim().toUpperCase();
+        const tipEdif = document.getElementById("TIP_EDIF").value.trim().toUpperCase();
+        const nomEdif = document.getElementById("NOM_EDIF").value.trim().toUpperCase();
+        const urb = document.getElementById("URB_ADDR").value.trim().toUpperCase();
+        const distrito = document.getElementById("DISTRITO_SEL").value.trim().toUpperCase();
+
+        if (tipoVia !== "" && tipoVia !== "NINGUNO") direccion += tipoVia;
+        if (nomVia !== "") { if (direccion !== "") direccion += " "; direccion += nomVia; }
+        if (nro !== "") direccion += " NRO. " + nro;
+        if (mza !== "") direccion += " MZA. " + mza;
+        if (lte !== "") direccion += " LTE. " + lte;
+        if (tipInt !== "" && tipInt !== "NINGUNO") { direccion += " " + tipInt; if (nroInt !== "") direccion += " " + nroInt; }
+        if (tipEdif !== "" && tipEdif !== "NINGUNO") direccion += " " + tipEdif;
+        if (nomEdif !== "") direccion += " " + nomEdif;
+        if (urb !== "") direccion += " URB. " + urb;
+
+        let distritoFinal = "LIMA - LIMA";
+        const distritosCallao = ["BELLAVISTA", "CALLAO", "CARMEN DE LA LEGUA REYNOSO", "VENTANILLA"]; 
+        if (distritosCallao.includes(distrito)) { distritoFinal = "CALLAO - LIMA"; }
+        if (distrito !== "") { direccion += " (" + distrito + " - " + distritoFinal + ")"; }
+
+        direccion = direccion.replace(/\s+/g, ' ').trim();
+        document.getElementById('addressPreview').innerText = direccion || "Ingrese datos para armar la dirección...";
+        return direccion;
+    }
+
+    function confirmAddress() {
+        if (!document.getElementById('DISTRITO_SEL').value || document.getElementById('DISTRITO_SEL').value === " ") {
+            return alert('Selecciona un distrito obligatoriamente.');
+        }
+        document.getElementById('direccionFila').value = buildAddressPreview();
+        closeAddressModal();
+    }
+
+    function limpiarDireccionModal() {
+        document.getElementById('direccionFila').value = '';
+        document.getElementById('addressPreview').innerText = "---";
+        const modalFields = ['TIPO_VIA', 'NOM_VIA', 'NRO', 'MZA', 'LTE', 'TIP_INT', 'NRO_INT', 'TIP_EDIF', 'NOM_EDIF', 'URB_ADDR', 'DISTRITO_SEL'];
+        modalFields.forEach(id => document.getElementById(id).value = '');
+    }
+
+    function nuevoRegistro() {
+        if(confirm("¿Estás seguro de limpiar TODO el formulario para un nuevo registro?")) {
+            document.getElementById('registroForm').reset();
+            document.getElementById('promocion').value = '';
+            limpiarDireccionModal();
+            toggleRuc10(); 
+            window.scrollTo(0,0);
+        }
+    }
+
+    async function enviarFormulario(e) {
+        e.preventDefault();
+        const form = document.getElementById('registroForm');
+        if(!form.checkValidity()) { form.reportValidity(); return; }
+
+        const direccionText = document.getElementById('direccionFila').value.trim();
+        if(direccionText === "") return alert("⚠️ Por favor, utiliza el botón 'Construir Dirección' para llenar la Dirección de Instalación.");
+
+        const btn = document.getElementById('btnSubmit');
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Guardando...';
+        btn.disabled = true;
+        lucide.createIcons();
+
+        const data = {
+            asesor: document.getElementById('asesor').value,
+            correoCopia: document.getElementById('correoCopia').value,
+            tipoVenta: document.getElementById('tipoVenta').value,
+            ruc: document.getElementById('ruc').value,
+            razonSocial: document.getElementById('razonSocial').value,
+            repDni: document.getElementById('repDni').value,
+            repNombres: document.getElementById('repNombres').value,
+            repCargo: document.getElementById('repCargo').value,
+            repCorreo: document.getElementById('repCorreo').value,
+            repTelefono: document.getElementById('repTelefono').value,
+            contDni: document.getElementById('contDni').value,
+            contNombres: document.getElementById('contNombres').value,
+            contCargo: document.getElementById('contCargo').value,
+            contCorreo: document.getElementById('contCorreo').value,
+            contTelefono: document.getElementById('contTelefono').value,
+            plan: document.getElementById('plan').value,
+            promocion: document.getElementById('promocion').value,
+            direccion: direccionText,
+            numeroPortar: document.getElementById('numeroPortar').value
+        };
+
+        try {
+            const res = await callBackend('guardarDatos', { data: data });
+            alert(res);
+            document.getElementById('registroForm').reset();
+            limpiarContactoInstalacion();
+            limpiarDireccionModal();
+            toggleRuc10();
+            document.getElementById('cardContacto').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch(err) { alert("❌ Ocurrió un error: " + err.message); } 
+        finally {
+            btn.innerHTML = '<i data-lucide="save" class="w-5 h-5"></i> Registrar Venta';
+            btn.disabled = false;
+            lucide.createIcons();
+        }
+    }
+</script>
+</body>
+</html>
