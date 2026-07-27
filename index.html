@@ -294,6 +294,67 @@
         </div>
     </div>
 
+    <!-- VENTANA FLOTANTE (MODAL) DE COMUNICADO -->
+    <div id="modalComunicado" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-slide-up border-t-4 border-[#002eff]">
+            <div class="bg-[#002eff] px-6 py-4 flex items-center justify-between text-white">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="megaphone" class="w-6 h-6 text-[#ff6700]"></i> COMUNICADO OFICIAL
+                </h3>
+                <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold">B2B Entel</span>
+            </div>
+            
+            <div class="p-6 overflow-y-auto max-h-[70vh] text-gray-700 space-y-4 text-sm leading-relaxed">
+                <p class="font-bold text-gray-900 text-base">Lineamientos de Admisión de Ventas RUC 10</p>
+                <p class="text-xs text-gray-500">Estimados consultores, para garantizar el correcto registro y evitar el rechazo de sus ventas, lean y sigan estas instrucciones obligatorias antes de completar el formulario:</p>
+                
+                <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">
+                    <div>
+                        <p class="font-bold text-[#002eff] flex items-center gap-1.5"><i data-lucide="wrench" class="w-4 h-4"></i> 1. Programación y Registro</p>
+                        <p class="text-xs text-gray-600 ml-5.5 mt-0.5"><strong>Consultor:</strong> Ingresar nombre y apellido completos (según correo corporativo).</p>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-[#002eff] flex items-center gap-1.5"><i data-lucide="user-check" class="w-4 h-4"></i> 2. Validación Biométrica (Datos del Tacto)</p>
+                        <p class="text-xs text-gray-600 ml-5.5 mt-0.5">Es obligatorio completar los campos de validación de identidad con información exacta:</p>
+                        <ul class="list-disc list-inside text-xs text-gray-600 ml-8 mt-1 space-y-0.5">
+                            <li>Nombre del Padre y Nombre de la Madre.</li>
+                            <li>Fecha y Lugar de Nacimiento.</li>
+                            <li>Estado Civil.</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-[#002eff] flex items-center gap-1.5"><i data-lucide="mail" class="w-4 h-4"></i> 3. Protocolo de Envío de Correo (Post-Registro)</p>
+                        <p class="text-xs text-gray-600 ml-5.5 mt-0.5">Al finalizar este formulario, deberá enviar un correo de respaldo inmediatamente:</p>
+                        <div class="bg-white p-2.5 rounded border border-gray-200 text-xs font-mono mt-1 ml-5.5 space-y-1 text-gray-800">
+                            <p><strong>Asunto:</strong> RUC 10 VENTA // Nro. de RUC // RAZÓN SOCIAL</p>
+                            <p><strong>Para:</strong> ventasruc10@entel-b2b.com</p>
+                            <p><strong>CC:</strong> hector.medina@entel-b2b.com</p>
+                        </div>
+                        <p class="text-xs text-gray-600 ml-5.5 mt-1.5"><strong>Adjuntos Obligatorios:</strong> Deben nombrarse exactamente como: <span class="text-red-600 font-semibold">CONTRATO, DNI y FICHA RUC</span>.</p>
+                    </div>
+                </div>
+
+                <div class="bg-red-50 border border-red-200 rounded-xl p-3.5 flex gap-3 items-start">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600 shrink-0 mt-0.5"></i>
+                    <div class="text-xs text-red-900 space-y-1">
+                        <p class="font-bold uppercase tracking-wider">¡Importante!</p>
+                        <p>• Este proceso <strong>NO APLICA</strong> para equipos de TERRENO.</p>
+                        <p>• No se aceptarán ventas adicionales ingresadas el mismo día.</p>
+                        <p class="font-semibold text-red-700 mt-1">El cumplimiento de estos puntos es indispensable para la admisión de la venta.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-gray-50 border-t flex justify-end">
+                <button type="button" onclick="cerrarModalComunicado()" class="btn-primary !w-auto px-8 py-3 text-sm shadow-lg shadow-blue-500/20">
+                    Entendido, continuar <i data-lucide="check" class="w-4 h-4 ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL DE DIRECCIÓN -->
     <div id="addressModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900/80 backdrop-blur-sm hidden-vis">
         <div class="modal-content w-full sm:max-w-2xl bg-white flex flex-col relative animate-slide-up shadow-2xl">
@@ -393,6 +454,11 @@
         }
     };
 
+    function cerrarModalComunicado() {
+        document.getElementById('modalComunicado').classList.add('hidden-vis');
+        lucide.createIcons();
+    }
+
     function llenarAsesores(asesores) {
         const datalist = document.getElementById('listaAsesores');
         datalist.innerHTML = ''; 
@@ -419,32 +485,48 @@
     // LOGICA RUC 10
     function toggleRuc10() {
         const isChecked = document.getElementById('checkRuc10').checked;
-        const cargoRep = document.getElementById('repCargo');
+        const repCargo = document.getElementById('repCargo');
+        const contCargo = document.getElementById('contCargo');
         const planSelect = document.getElementById('plan');
         const promoInput = document.getElementById('promocion');
 
         if (isChecked) {
-            cargoRep.value = "TITULAR";
-            cargoRep.readOnly = true;
+            // 1. Bloquear y dejar en blanco los cargos
+            repCargo.value = "";
+            repCargo.readOnly = true;
+            repCargo.style.backgroundColor = "#e5e7eb";
+
+            contCargo.value = "";
+            contCargo.readOnly = true;
+            contCargo.style.backgroundColor = "#e5e7eb";
             
+            // 2. Cargar y fijar automáticamente el Plan para RUC 10
             planSelect.innerHTML = '<option value="Internet Fibra Optica 300Mbps">Internet Fibra Optica 300Mbps | Precio: S/. 90.00</option>';
             planSelect.value = "Internet Fibra Optica 300Mbps";
-            
-            promoInput.value = "Descuento cargo fijo 30% x 3 meses";
-            promoInput.readOnly = true;
-
             planSelect.style.pointerEvents = "none";
             planSelect.style.backgroundColor = "#e5e7eb";
+
+            // 3. Cargar y fijar automáticamente la Promoción asociada
+            promoInput.value = "Descuento cargo fijo 30% x 3 meses";
+            promoInput.readOnly = true;
+            promoInput.style.backgroundColor = "#e5e7eb";
         } else {
-            cargoRep.value = "";
-            cargoRep.readOnly = false;
+            // Desbloquear y limpiar al desmarcar
+            repCargo.readOnly = false;
+            repCargo.style.backgroundColor = "";
+
+            contCargo.readOnly = false;
+            contCargo.style.backgroundColor = "";
             
             planSelect.style.pointerEvents = "auto";
             planSelect.style.backgroundColor = "";
+            
+            // Restaura la lista completa de planes normales desde la API
             llenarPlanes(listaPlanes); 
             
-            promoInput.readOnly = false;
             promoInput.value = "";
+            promoInput.readOnly = false;
+            promoInput.style.backgroundColor = "";
         }
     }
 
@@ -598,7 +680,12 @@
         if(check.checked) {
             document.getElementById('contDni').value = document.getElementById('repDni').value;
             document.getElementById('contNombres').value = document.getElementById('repNombres').value;
-            document.getElementById('contCargo').value = document.getElementById('repCargo').value;
+            
+            // Solo copiar cargo si RUC 10 NO está activado (ya que de lo contrario el cargo estaría bloqueado)
+            if(!document.getElementById('checkRuc10').checked) {
+                document.getElementById('contCargo').value = document.getElementById('repCargo').value;
+            }
+            
             document.getElementById('contCorreo').value = document.getElementById('repCorreo').value;
             document.getElementById('contTelefono').value = document.getElementById('repTelefono').value;
         } else limpiarContactoInstalacion();
@@ -608,7 +695,9 @@
         document.getElementById('checkCopiar').checked = false;
         document.getElementById('contDni').value = '';
         document.getElementById('contNombres').value = '';
-        document.getElementById('contCargo').value = '';
+        if(!document.getElementById('checkRuc10').checked) {
+            document.getElementById('contCargo').value = '';
+        }
         document.getElementById('contCorreo').value = '';
         document.getElementById('contTelefono').value = '';
     }
@@ -678,6 +767,17 @@
     async function enviarFormulario(e) {
         e.preventDefault();
         const form = document.getElementById('registroForm');
+        // Quitar required momentáneamente si está checkeado para evitar bloqueo del submit
+        const repCargo = document.getElementById('repCargo');
+        const contCargo = document.getElementById('contCargo');
+        if (document.getElementById('checkRuc10').checked) {
+            repCargo.required = false;
+            contCargo.required = false;
+        } else {
+            repCargo.required = true;
+            contCargo.required = true;
+        }
+
         if(!form.checkValidity()) { form.reportValidity(); return; }
 
         const direccionText = document.getElementById('direccionFila').value.trim();
